@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BDM AI Training | Vanilla Rentals</title>
+<style>
+:root{
+  --black:#151515; --ink:#171b22; --muted:#5c6470; --vanilla:#ff9f1c; --gold:#ffbd45; --cream:#fff7e8; --soft:#fffaf1; --line:#ffd28a; --card:#ffffff; --green:#1b8a5a; --red:#bb3e2f;
+  --shadow:0 14px 35px rgba(20,20,20,.10); --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial, Helvetica, sans-serif;color:var(--ink);background:linear-gradient(135deg,#fffaf2 0%,#fff 45%,#fff3dc 100%);line-height:1.55}
+.header{position:sticky;top:0;z-index:50;background:var(--black);border-bottom:5px solid var(--vanilla);color:#fff;display:flex;align-items:center;gap:20px;padding:14px 28px}
+.header img{width:128px;height:auto}
+.header h1{margin:0;font-size:25px;line-height:1.1}
+.header p{margin:4px 0 0;color:#ffd37a}
+.header .titleWrap{flex:1}
+.headerProgress{margin-left:auto;min-width:230px;background:rgba(255,255,255,.08);border:1px solid rgba(255,189,69,.35);border-radius:16px;padding:10px 12px}
+.headerProgress .progressTop{color:#fff;font-size:13px;margin-bottom:7px}
+.headerProgress .progressBar{height:9px;background:rgba(255,255,255,.20)}
+.headerProgress .progressFill{background:linear-gradient(90deg,var(--vanilla),var(--gold))}
+.headerProgress .small{color:#ffd37a;margin:6px 0 0;font-size:12px}
+.resetBtn{margin-top:8px;width:100%;border:1px solid rgba(255,189,69,.55);background:rgba(255,255,255,.10);color:#fff;border-radius:999px;padding:7px 10px;font-weight:900;cursor:pointer;font-size:12px}
+.resetBtn:hover{background:rgba(255,159,28,.22);transform:translateY(-1px)}
+.layout{display:grid;grid-template-columns:310px 1fr;min-height:calc(100vh - 112px)}
+.sidebar{position:sticky;top:112px;height:calc(100vh - 112px);overflow:auto;background:#fff;border-right:1px solid #eee;padding:18px 14px 26px;scroll-padding-top:18px}
+.side-title{font-weight:900;font-size:17px;margin:0 0 12px}
+.progressBox{background:var(--cream);border-left:6px solid var(--vanilla);border-radius:16px;padding:13px;margin-bottom:16px}
+.progressTop{display:flex;justify-content:space-between;font-weight:900;margin-bottom:8px}
+.progressBar{height:10px;background:#f2e4cc;border-radius:999px;overflow:hidden}
+.progressFill{height:100%;width:0%;background:linear-gradient(90deg,var(--vanilla),var(--gold));transition:.25s}
+.nav-group{margin:14px 0 4px;padding-top:10px;border-top:1px solid #f0e4d2}
+.nav-heading{font-size:12px;font-weight:900;letter-spacing:.08em;color:#9a5b00;text-transform:uppercase;margin:0 0 6px 8px}
+.nav a{display:block;text-decoration:none;color:#242424;font-weight:800;font-size:14px;padding:9px 10px 9px 16px;border-radius:12px;border-left:4px solid transparent}
+.nav a:hover{background:var(--cream);border-left-color:var(--vanilla);transform:translateX(2px)}
+.nav a.active{background:#fff0d5;border-left-color:var(--vanilla)}
+.nav a.completed{background:#edf9f2;border-left-color:var(--green);color:#12633f}
+.nav a.completed::after{content:' ✓';font-weight:900;color:var(--green)}
+.main{padding:28px;max-width:1280px}
+.hero{background:linear-gradient(135deg,#fff2d5,#ffffff 65%);border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:var(--shadow);margin-bottom:24px}
+.badge{display:inline-block;background:var(--black);color:#fff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:13px}
+h2{font-size:31px;margin:12px 0 10px;line-height:1.15}
+h3{font-size:24px;margin:0 0 10px}
+.eyebrow{font-weight:900;color:#8b5100;text-transform:uppercase;letter-spacing:.08em;font-size:12px;margin-bottom:7px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.card{background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 18px rgba(0,0,0,.04)}
+.card h4{margin:0 0 8px;font-size:18px}
+.section{background:#fff;border:1px solid var(--line);border-radius:26px;padding:26px;margin:22px 0;box-shadow:0 10px 25px rgba(0,0,0,.035);scroll-margin-top:115px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.checkline{display:flex;align-items:center;gap:10px;margin:14px 0 0}
+.checkline input{width:21px;height:21px;accent-color:#ff9f1c}
+.callout{background:var(--soft);border:1px dashed var(--line);border-radius:18px;padding:16px;margin:15px 0}
+.toolrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.btn{border:0;border-radius:999px;padding:10px 15px;font-weight:900;cursor:pointer;background:var(--black);color:#fff;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 18px rgba(0,0,0,.16)}
+.btn.secondary{background:#fff;color:#111;border:1px solid var(--line)}
+.btn.gold{background:var(--vanilla);color:#111}
+.prompt{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:14px 0;background:#fffaf1}
+.promptHead{width:100%;text-align:left;background:#fff4df;border:0;padding:15px 18px;font-weight:900;font-size:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.promptHead:hover{background:#ffe8bd}
+.promptBody{display:none;padding:16px 18px;border-top:1px solid var(--line)}
+.prompt.open .promptBody{display:block}
+pre{white-space:pre-wrap;background:#151515;color:#fff;border-radius:16px;padding:16px;overflow:auto;font-size:14px;line-height:1.5}
+.copyRow{display:flex;justify-content:flex-end;margin-top:8px}
+.list{display:grid;gap:9px;margin:12px 0}
+.tick{padding:10px 12px;background:#fffaf2;border:1px solid #ffe0aa;border-radius:14px}
+.tick b{color:#111}
+.builder{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.builder label{font-weight:900;display:block;margin:8px 0 5px}
+select,input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+textarea{min-height:100px}
+.output{grid-column:1/-1}
+.toast{position:fixed;right:22px;bottom:22px;background:#111;color:white;padding:12px 16px;border-radius:14px;display:none;z-index:200;font-weight:900}
+.finishOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
+.finishCard{max-width:560px;background:#fff;border:2px solid var(--gold);border-radius:26px;padding:30px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center}
+.finishIcon{font-size:48px;margin-bottom:8px}.finishCard h2{margin:4px 0 10px}.finishCard p{font-size:17px}
+.small{color:var(--muted);font-size:14px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:0;height:auto}.grid3,.two,.builder{grid-template-columns:1fr}.header{align-items:flex-start;flex-wrap:wrap}.header img{width:100px}.headerProgress{width:100%;min-width:0}}
+</style>
+</head>
+<body>
+<header class="header">
+<img src="data:image/png;base64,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" alt="Vanilla Rentals logo">
+<div class="titleWrap"><h1>BDM AI Training</h1><p>Vanilla Rentals | Custom GPT, web UI and connected app prompts for Business Development</p></div>
+<div class="headerProgress" aria-label="Training progress"><div class="progressTop"><span>Training progress</span><span id="pct">0%</span></div><div class="progressBar"><div class="progressFill" id="fill"></div></div><p class="small">Tick sections as you complete them.</p><button class="resetBtn" onclick="resetProgress()">Reset progress</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <p class="side-title">🚀 BDM AI Journey</p>
+  <nav class="nav" id="nav">
+    <div class="nav-group"><p class="nav-heading">Getting started</p><a href="#welcome">Welcome</a><a href="#customgpt">Vanilla custom GPT</a><a href="#webui">ChatGPT web UI</a><a href="#settings">Personal settings</a><a href="#basics">What AI can do</a><a href="#safety">AI safety</a></div>
+    <div class="nav-group"><p class="nav-heading">Connected apps</p><a href="#connectedapps">Gmail & Calendar</a><a href="#emailapps">Gmail prompts</a><a href="#calendarapps">Calendar prompts</a></div>
+    <div class="nav-group"><p class="nav-heading">Before appointment</p><a href="#owner">Owner preparation</a><a href="#suburb">Suburb research</a><a href="#questions">Questions to ask</a><a href="#presentation">Listing presentation</a></div>
+    <div class="nav-group"><p class="nav-heading">During appointment</p><a href="#notes">Meeting notes</a><a href="#services">Explain services</a><a href="#objections">Objection handling</a><a href="#trust">Build trust</a></div>
+    <div class="nav-group"><p class="nav-heading">After appointment</p><a href="#followup">Follow-up emails</a><a href="#summary">Summary & actions</a><a href="#proposal">Improve proposals</a></div>
+    <div class="nav-group"><p class="nav-heading">Marketing</p><a href="#social">Social media</a><a href="#investor">Investor education</a><a href="#campaigns">Campaign ideas</a></div>
+    <div class="nav-group"><p class="nav-heading">Advanced</p><a href="#field">Use it in the field</a><a href="#builder">Prompt builder</a></div>
+    <div class="nav-group"><p class="nav-heading">Cheat sheets</p><a href="#favourites">Favourite prompts</a></div>
+  </nav>
+</aside>
+<main class="main">
+<section class="hero" id="welcome">
+  <span class="badge">Welcome</span>
+  <h2>Today you will turn Vanilla's custom GPT into your BDM assistant.</h2>
+  <p>This is not a theory session. You will work through real BDM situations, open the prompt beside each topic, paste it into Vanilla's dedicated custom GPT, and improve the result live. By the end, you should know where to work inside ChatGPT, how to use Vanilla's custom GPT, how to connect useful apps, and how to reuse practical BDM prompts before appointments, after calls, when writing emails, when handling objections, and when creating marketing content.</p>
+  <div class="grid3">
+    <div class="card"><h4>What this helps you do</h4><p>Prepare faster, write cleaner, follow up better, and walk into owner conversations with more confidence.</p></div>
+    <div class="card"><h4>What it does not replace</h4><p>It does not replace your judgement, local knowledge, Vanilla Rentals processes, or verified facts.</p></div>
+    <div class="card"><h4>How to use this page</h4><p>Open each + prompt, copy it, test it in Vanilla's custom GPT, then adjust it to your real appointment or owner situation.</p></div>
+  </div>
+  <label class="checkline"><input type="checkbox" class="done" data-id="welcome"> Completed: welcome</label>
+</section>
+<section class="section" id="customgpt"><div class="eyebrow">Getting started</div><h3>Use Vanilla's dedicated custom GPT first</h3>
+<p>For Vanilla Rentals work, start with the dedicated Vanilla custom GPT instead of a generic ChatGPT chat. It gives you a better starting point because it is designed around Vanilla's internal way of working.</p>
+<div class="list"><div class="tick">✓ Look for <b>V | Assist</b> in your available GPTs.</div><div class="tick">✓ You can also type <b>@</b> inside ChatGPT and select the Vanilla GPT from the list.</div><div class="tick">✓ Use PM-specific agents only when the task is actually property management related.</div><div class="tick">✓ There is no dedicated BDM agent yet, so use V | Assist for now and be clear that the task is BDM work.</div></div>
+<div class="callout"><b>Simple rule:</b> if you are writing, preparing, summarising, researching, role-playing, or planning for BDM work, open V | Assist first.</div>
+<div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ First prompt to run inside V | Assist</span><span>Click to expand</span></button><div class="promptBody"><pre>You are helping me as a Business Development Manager at Vanilla Rentals in Queensland.
+
+For this conversation, focus on BDM work, not Property Manager workflows.
+
+Help me prepare for owner conversations, listing appointments, appraisal follow-ups, objection handling, proposal wording, and investor education.
+
+Before giving final wording, ask me for any missing details that would make the response more accurate.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div>
+<label class="checkline"><input type="checkbox" class="done" data-id="customgpt"> Completed: Vanilla custom GPT</label>
+</section>
+<section class="section" id="webui"><div class="eyebrow">Getting started</div><h3>Understand the ChatGPT web UI</h3>
+<p>Before using prompts, get comfortable with the screen. The web UI is where you choose the right workspace, open the right GPT, and keep related work organised.</p>
+<div class="grid2">
+  <div class="mini"><h4>Left sidebar</h4><p>This is where Chats, Projects, pinned items, GPTs, and recent work usually live. Use it like your filing cabinet.</p></div>
+  <div class="mini"><h4>Chats</h4><p>Use a normal chat for quick one-off tasks. For repeatable Vanilla work, open V | Assist instead.</p></div>
+  <div class="mini"><h4>Pinned</h4><p>Pin important chats or GPTs so they are easy to find again. Pin V | Assist if it is available.</p></div>
+  <div class="mini"><h4>Projects</h4><p>Use Projects when a task has multiple chats, files, and ongoing context, such as a campaign or onboarding project.</p></div>
+  <div class="mini"><h4>GPTs</h4><p>GPTs are customised versions of ChatGPT. Vanilla has V | Assist, which should be your first stop for Vanilla work.</p></div>
+  <div class="mini"><h4>Apps / Connected apps</h4><p>Apps let ChatGPT work with connected tools such as Gmail and Calendar, once access has been connected and approved.</p></div>
+  <div class="mini"><h4>Library</h4><p>The Library is where saved or reusable outputs may appear, depending on your ChatGPT setup. Use it when you need to find previous generated work.</p></div>
+  <div class="mini"><h4>Deep Research</h4><p>Use Deep Research for more detailed research tasks. For quick drafting and meeting prep, normal V | Assist is usually enough.</p></div>
+  <div class="mini"><h4>Agents</h4><p>Agents are task-focused helpers. At the moment, Vanilla agents are mostly PM-focused, so do not assume they fit BDM work.</p></div>
+  <div class="mini"><h4>Canvas</h4><p>Canvas is useful when you are working on a longer document, email, plan, or proposal and want to edit it beside the chat.</p></div>
+</div>
+<div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Web UI walkthrough prompt</span><span>Click to expand</span></button><div class="promptBody"><pre>Explain the ChatGPT web interface to me as a new Vanilla Rentals BDM.
+
+Cover Chats, Projects, GPTs, pinned items, connected apps, Library, Deep Research, Agents, and Canvas.
+
+Keep it practical and explain when I should use each one for BDM work.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div>
+<label class="checkline"><input type="checkbox" class="done" data-id="webui"> Completed: ChatGPT web UI</label>
+</section>
+<section class="section" id="settings"><div class="eyebrow">Getting started</div><h3>Set up personal settings</h3>
+<p>Personal settings can be adjusted later. The goal today is not to perfect every setting. The goal is to know where they are and what matters for daily BDM work.</p>
+<div class="list">
+  <div class="tick">✓ Check profile and workspace access.</div>
+  <div class="tick">✓ Check whether connected apps such as Gmail and Calendar are available.</div>
+  <div class="tick">✓ Review memory or personalisation settings if available.</div>
+  <div class="tick">✓ Set the appearance and basic preferences so the workspace feels comfortable.</div>
+  <div class="tick">✓ Bookmark or pin V | Assist for quick access.</div>
+</div>
+<div class="callout"><b>Important:</b> settings can change as ChatGPT updates. Do not stress if the screen layout looks slightly different. Look for Settings, Profile, Connected Apps, or Workspace options.</div>
+<div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Personal setup prompt</span><span>Click to expand</span></button><div class="promptBody"><pre>Help me set up ChatGPT for my role as a Business Development Manager at Vanilla Rentals.
+
+Give me a checklist of the settings I should review, including connected apps, personalisation, pinned GPTs, projects, and privacy habits.
+
+Keep it simple and practical.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div>
+<label class="checkline"><input type="checkbox" class="done" data-id="settings"> Completed: Personal settings</label>
+</section>
+
+<section class="section" id="basics"><div class="eyebrow">Getting started</div><h3>What AI can do for you</h3><p>Think of Vanilla's custom GPT as a fast assistant sitting beside you. You still make the decision, but it can help you get to a better first draft much faster.</p><div class="list"><div class="tick">✓ Draft emails and SMS messages from rough notes.</div><div class="tick">✓ Prepare owner calls and appointment talking points.</div><div class="tick">✓ Role-play difficult conversations before you have them.</div><div class="tick">✓ Summarise meeting notes into clean actions.</div><div class="tick">✓ Create social posts, investor tips, and campaign ideas.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Try this first</span><span>Click to expand</span></button><div class="promptBody"><pre>You are my practical BDM assistant for Vanilla Rentals in Queensland.
+
+For this training, show me 10 ways I can use Vanilla's custom GPT as a Business Development Manager.
+
+Keep each idea short, practical, and related to winning new property management business.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="basics"> Completed: What AI can do for you</label></section><section class="section" id="safety"><div class="eyebrow">Getting started</div><h3>AI safety rules</h3><p>Use ChatGPT freely, but do not let it invent facts for you. Anything legal, financial, market-related, or client-specific still needs checking.</p><div class="list"><div class="tick">✓ Do not upload passwords, IDs, bank details, or sensitive documents unless clearly needed and approved.</div><div class="tick">✓ Do not send AI text without reading it first.</div><div class="tick">✓ Check legislation, rental figures, fees, and property details before relying on them.</div><div class="tick">✓ Use AI to prepare and improve communication, not to make the final decision for you.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Safety check prompt</span><span>Click to expand</span></button><div class="promptBody"><pre>Review this message before I send it to an owner.
+
+Check for:
+1. Anything that sounds too pushy
+2. Anything that could be legally risky in Queensland property management
+3. Anything that sounds vague or unsupported
+4. Anything that should be verified before sending
+
+Here is the message:
+[PASTE MESSAGE HERE]</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="safety"> Completed: AI safety rules</label></section><section class="section" id="connectedapps"><div class="eyebrow">Connected apps</div><h3>Use Gmail and Calendar when the task needs your real work context</h3>
+<p>Once Gmail and Calendar are connected, ChatGPT can help you work from your actual emails and schedule. Use this carefully. It is powerful, but you still need to check the result before sending, booking, cancelling, or relying on anything.</p>
+<div class="grid3">
+  <div class="card"><h4>Gmail</h4><p>Use it to find owner emails, summarise threads, draft replies, prepare follow-ups, and identify unanswered messages.</p></div>
+  <div class="card"><h4>Calendar</h4><p>Use it to review appointments, prepare for the day, check availability, and create clean meeting plans.</p></div>
+  <div class="card"><h4>Good rule</h4><p>Ask ChatGPT to draft and organise. You still approve the wording, facts, recipients, times, and final action.</p></div>
+</div>
+<div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Connected apps starter prompt</span><span>Click to expand</span></button><div class="promptBody"><pre>I am a Vanilla Rentals BDM.
+
+Using my connected Gmail and Calendar, help me prepare for today.
+
+Please give me:
+1. Owner-related emails I should look at
+2. Appointments or follow-ups I should prepare for
+3. Any emails that look like they need a reply
+4. A short priority list for the day
+
+Do not send or change anything. Just summarise and suggest.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div>
+<label class="checkline"><input type="checkbox" class="done" data-id="connectedapps"> Completed: Connected apps overview</label>
+</section>
+<section class="section" id="emailapps"><div class="eyebrow">Connected apps</div><h3>Gmail prompts for BDM work</h3>
+<p>Use Gmail prompts when you want ChatGPT to help you find, summarise, or draft from your actual email context. Be specific about the owner, suburb, date range, or topic.</p>
+<div class="list">
+  <div class="tick">✓ Find owner follow-ups you may have missed.</div>
+  <div class="tick">✓ Summarise long email threads before calling someone.</div>
+  <div class="tick">✓ Draft replies from rough instructions.</div>
+  <div class="tick">✓ Turn an email chain into a clean action list.</div>
+</div>
+<div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Find BDM follow-ups in Gmail</span><span>Click to expand</span></button><div class="promptBody"><pre>Search my Gmail for BDM-related emails from the last 14 days that may need follow-up.
+
+Look for:
+- Owner enquiries
+- Appraisal requests
+- Management proposal discussions
+- Emails where I promised to come back to someone
+- Unanswered owner questions
+
+Return a table with:
+1. Sender
+2. Subject
+3. Why it may need follow-up
+4. Suggested next action
+
+Do not send anything.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div>
+<div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Summarise an owner email thread</span><span>Click to expand</span></button><div class="promptBody"><pre>Find the email thread with [OWNER NAME / EMAIL / PROPERTY ADDRESS].
+
+Summarise it for me as a BDM:
+1. What the owner wants
+2. Their concerns
+3. What Vanilla has already said
+4. Missing information
+5. Recommended next reply
+
+Do not send anything. Draft only.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div>
+<label class="checkline"><input type="checkbox" class="done" data-id="emailapps"> Completed: Gmail prompts</label>
+</section>
+<section class="section" id="calendarapps"><div class="eyebrow">Connected apps</div><h3>Calendar prompts for appointments and follow-up</h3>
+<p>Use Calendar prompts to prepare for your day and avoid missing obvious follow-up actions. Keep it practical: what is coming up, what needs preparation, and what should happen afterwards.</p>
+<div class="list">
+  <div class="tick">✓ Review today's appointments.</div>
+  <div class="tick">✓ Prepare pre-meeting notes.</div>
+  <div class="tick">✓ Block time for follow-up.</div>
+  <div class="tick">✓ Draft calendar descriptions for new appointments.</div>
+</div>
+<div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Prepare for today's BDM appointments</span><span>Click to expand</span></button><div class="promptBody"><pre>Look at my calendar for today and help me prepare as a Vanilla Rentals BDM.
+
+For each appointment, give me:
+1. Time
+2. Who I am meeting
+3. Likely purpose
+4. What I should prepare
+5. Questions I should ask
+6. Follow-up I should plan after the meeting
+
+Do not create or change any events.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div>
+<div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Create a follow-up time block</span><span>Click to expand</span></button><div class="promptBody"><pre>Based on my calendar, suggest a good time today to block 30 minutes for BDM follow-up.
+
+Purpose of the time block:
+- Reply to owner enquiries
+- Send follow-up emails
+- Update notes
+- Prepare tomorrow's owner calls
+
+Suggest the time first. Do not create the calendar event until I confirm.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div>
+<label class="checkline"><input type="checkbox" class="done" data-id="calendarapps"> Completed: Calendar prompts</label>
+</section>
+<section class="section" id="owner"><div class="eyebrow">Before appointment</div><h3>Prepare before seeing an owner</h3><p>Before an appraisal or listing appointment, use ChatGPT to organise your thoughts and walk in with a plan.</p><div class="list"><div class="tick">✓ Clarify what the owner may care about.</div><div class="tick">✓ Prepare discovery questions.</div><div class="tick">✓ Identify likely concerns before they come up.</div><div class="tick">✓ Create a simple meeting plan.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Owner meeting preparation</span><span>Click to expand</span></button><div class="promptBody"><pre>I am a Business Development Manager for Vanilla Rentals in Queensland.
+
+Tomorrow I am meeting an owner about possible property management.
+
+Property/suburb: [INSERT PROPERTY OR SUBURB]
+Owner situation: [INSERT WHAT YOU KNOW]
+Goal of meeting: win the management if suitable
+
+Prepare me with:
+1. Likely owner concerns
+2. Questions I should ask
+3. Points I should explain about our service
+4. Possible objections
+5. A simple meeting flow</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="owner"> Completed: Prepare before seeing an owner</label></section><section class="section" id="suburb"><div class="eyebrow">Before appointment</div><h3>Research the suburb</h3><p>Use ChatGPT to prepare a starting point for suburb knowledge, then verify anything current with your normal sources.</p><div class="list"><div class="tick">✓ Understand the type of tenants and owners in the area.</div><div class="tick">✓ Prepare suburb-specific conversation starters.</div><div class="tick">✓ Generate investor-friendly talking points.</div><div class="tick">✓ Know what to verify before using the information.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Suburb research prompt</span><span>Click to expand</span></button><div class="promptBody"><pre>Act as a Queensland property management BDM assistant.
+
+Help me prepare for an owner conversation about a rental property in:
+[INSERT SUBURB]
+
+Give me:
+1. Likely landlord concerns in this suburb
+2. Tenant demand talking points I should verify
+3. Questions to ask the owner
+4. Ways to position professional property management
+5. A short plain-English suburb briefing I can use as speaking notes
+
+Flag anything that needs current market verification.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="suburb"> Completed: Research the suburb</label></section><section class="section" id="questions"><div class="eyebrow">Before appointment</div><h3>Prepare better questions</h3><p>Good BDM conversations are not just presentations. Use ChatGPT to prepare questions that uncover motivation, pain points, urgency, and decision criteria.</p><div class="list"><div class="tick">✓ Find out why the owner is talking to Vanilla.</div><div class="tick">✓ Understand whether they self-manage or have another agency.</div><div class="tick">✓ Uncover service frustrations without sounding aggressive.</div><div class="tick">✓ Guide the conversation naturally.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Question list for owner discovery</span><span>Click to expand</span></button><div class="promptBody"><pre>Create a discovery question list for a BDM speaking to a rental property owner.
+
+The owner is: [self-managing / with another agency / buying an investment property / unhappy with current PM / unsure]
+
+I want questions that help me understand:
+1. Their current pain points
+2. Their expectations
+3. Their timeline
+4. Their concerns about property management
+5. What would make them choose Vanilla Rentals
+
+Keep the questions natural, not scripted or robotic.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="questions"> Completed: Prepare better questions</label></section><section class="section" id="presentation"><div class="eyebrow">Before appointment</div><h3>Prepare your listing presentation</h3><p>Use ChatGPT to turn your key points into a clean, confident explanation. Do not memorise it word for word. Use it to sharpen your message.</p><div class="list"><div class="tick">✓ Create a clear meeting flow.</div><div class="tick">✓ Explain Vanilla’s value without sounding generic.</div><div class="tick">✓ Prepare examples and transitions.</div><div class="tick">✓ Make the presentation owner-focused.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Listing presentation flow</span><span>Click to expand</span></button><div class="promptBody"><pre>Help me prepare a property management listing presentation for an owner.
+
+Audience: a Queensland investment property owner
+Agency: Vanilla Rentals
+My role: BDM
+Property/suburb: [INSERT]
+
+Create a natural flow covering:
+1. Opening conversation
+2. Questions to ask first
+3. How to explain our service
+4. How to discuss fees without sounding defensive
+5. How to close with next steps
+
+Make it conversational and practical.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="presentation"> Completed: Prepare your listing presentation</label></section><section class="section" id="notes"><div class="eyebrow">During appointment</div><h3>Use meeting notes properly</h3><p>After a call or appointment, drop your rough notes into ChatGPT and turn them into clean follow-up actions. This is one of the biggest time savers.</p><div class="list"><div class="tick">✓ Turn messy notes into a clean summary.</div><div class="tick">✓ Identify next steps.</div><div class="tick">✓ Draft the follow-up email.</div><div class="tick">✓ Create internal action items.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Clean up meeting notes</span><span>Click to expand</span></button><div class="promptBody"><pre>Turn these rough BDM meeting notes into a clean summary.
+
+Please create:
+1. Owner situation
+2. Key concerns
+3. What they liked
+4. Questions still unanswered
+5. Next actions
+6. Follow-up email draft
+
+Use clear professional language.
+
+Rough notes:
+[PASTE NOTES HERE]</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="notes"> Completed: Use meeting notes properly</label></section><section class="section" id="services"><div class="eyebrow">During appointment</div><h3>Explain services clearly</h3><p>ChatGPT can help you explain property management services in plain English without sounding like a brochure.</p><div class="list"><div class="tick">✓ Explain benefits instead of just listing features.</div><div class="tick">✓ Adjust the explanation for self-managing owners or agency switchers.</div><div class="tick">✓ Keep it simple and owner-focused.</div><div class="tick">✓ Avoid jargon.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Explain Vanilla services</span><span>Click to expand</span></button><div class="promptBody"><pre>Help me explain professional property management to a rental owner in plain English.
+
+The owner currently: [self-manages / uses another agency / is new to investing]
+
+Explain the value of:
+1. Tenant selection
+2. Rent collection
+3. Maintenance coordination
+4. Routine inspections
+5. Compliance and documentation
+6. Communication
+
+Make it sound natural for a BDM conversation, not like website copy.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="services"> Completed: Explain services clearly</label></section><section class="section" id="objections"><div class="eyebrow">During appointment</div><h3>Practise hard conversations</h3><p>This is where ChatGPT is genuinely useful. Practise the objection before the owner says it in real life.</p><div class="list"><div class="tick">✓ Practise fee objections.</div><div class="tick">✓ Practise “I’ll think about it”.</div><div class="tick">✓ Practise owners comparing agencies.</div><div class="tick">✓ Practise staying calm and professional.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Role-play fee objection</span><span>Click to expand</span></button><div class="promptBody"><pre>Role-play with me.
+
+You are a rental property owner speaking to me, a Vanilla Rentals BDM.
+
+Your objection is: &quot;Your management fee is higher than the other agency.&quot;
+
+Only say one thing at a time and wait for my reply.
+After each of my replies, give me brief coaching on what I did well and what I could improve.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Objection response ideas</span><span>Click to expand</span></button><div class="promptBody"><pre>Give me 5 professional ways to respond when an owner says:
+&quot;Another agency is cheaper.&quot;
+
+Requirements:
+- Queensland property management context
+- BDM tone
+- Not defensive
+- Focus on value, risk reduction, communication, and long-term outcome
+- Keep each response short enough to say naturally</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="objections"> Completed: Practise hard conversations</label></section><section class="section" id="trust"><div class="eyebrow">During appointment</div><h3>Build trust, not pressure</h3><p>BDM success is not just selling. The owner needs to feel heard, understood, and confident.</p><div class="list"><div class="tick">✓ Use empathy without sounding weak.</div><div class="tick">✓ Ask better follow-up questions.</div><div class="tick">✓ Summarise the owner’s concern back to them.</div><div class="tick">✓ Close with a clear next step.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Trust-building language</span><span>Click to expand</span></button><div class="promptBody"><pre>Give me natural phrases a BDM can use to build trust with a property owner.
+
+Include phrases for:
+1. Acknowledging concerns
+2. Clarifying expectations
+3. Explaining risk
+4. Discussing fees
+5. Suggesting next steps
+
+Keep it warm, professional, and not salesy.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="trust"> Completed: Build trust, not pressure</label></section><section class="section" id="followup"><div class="eyebrow">After appointment</div><h3>Write follow-up emails faster</h3><p>This will probably be your most common daily use. Dictate rough notes, paste them in, and ask for a clear follow-up email.</p><div class="list"><div class="tick">✓ Write thank-you emails.</div><div class="tick">✓ Confirm next steps.</div><div class="tick">✓ Send proposal follow-ups.</div><div class="tick">✓ Re-engage quiet owners.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Follow-up email after meeting</span><span>Click to expand</span></button><div class="promptBody"><pre>Write a professional follow-up email to a property owner after a BDM appointment.
+
+Tone: warm, confident, not pushy
+Purpose: thank them, summarise key points, and confirm next steps
+Owner name: [INSERT]
+Property/suburb: [INSERT]
+Key things discussed:
+[INSERT NOTES]
+Next step:
+[INSERT]
+
+Keep it under 220 words.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Re-engage quiet owner</span><span>Click to expand</span></button><div class="promptBody"><pre>Write a polite follow-up message to an owner who has not replied after a property management appraisal.
+
+Tone: helpful, not desperate
+Goal: restart the conversation and offer a simple next step
+Context:
+[INSERT DETAILS]
+
+Give me 3 versions:
+1. Email
+2. SMS
+3. Phone call opening</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="followup"> Completed: Write follow-up emails faster</label></section><section class="section" id="summary"><div class="eyebrow">After appointment</div><h3>Create summaries and action lists</h3><p>Use ChatGPT to convert your work into clean internal notes, action lists, and follow-up items.</p><div class="list"><div class="tick">✓ Summarise without losing important detail.</div><div class="tick">✓ Separate owner actions from Vanilla actions.</div><div class="tick">✓ Identify unanswered questions.</div><div class="tick">✓ Prepare a CRM-style note.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Action list from notes</span><span>Click to expand</span></button><div class="promptBody"><pre>From these notes, create a BDM action list.
+
+Separate into:
+1. Actions for me
+2. Actions for the owner
+3. Information still needed
+4. Suggested next contact date
+5. Short CRM note
+
+Notes:
+[PASTE NOTES HERE]</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="summary"> Completed: Create summaries and action lists</label></section><section class="section" id="proposal"><div class="eyebrow">After appointment</div><h3>Improve proposals and wording</h3><p>Do not ask AI to invent your proposal. Use it to improve the wording, structure, clarity, and persuasiveness.</p><div class="list"><div class="tick">✓ Make proposal text clearer.</div><div class="tick">✓ Remove weak or vague wording.</div><div class="tick">✓ Make benefits more owner-focused.</div><div class="tick">✓ Check for anything too pushy.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Improve proposal wording</span><span>Click to expand</span></button><div class="promptBody"><pre>Improve this BDM proposal text.
+
+Make it:
+- Clearer
+- More professional
+- More owner-focused
+- Confident but not pushy
+- Suitable for a Queensland property management owner
+
+Do not add facts I have not provided.
+
+Text:
+[PASTE TEXT HERE]</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="proposal"> Completed: Improve proposals and wording</label></section><section class="section" id="social"><div class="eyebrow">Marketing</div><h3>Create social media content</h3><p>Use ChatGPT to create draft posts, then edit them so they sound like Vanilla and are factually safe.</p><div class="list"><div class="tick">✓ Create landlord education posts.</div><div class="tick">✓ Promote appraisal conversations.</div><div class="tick">✓ Explain common investor mistakes.</div><div class="tick">✓ Turn one idea into multiple posts.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Investor social post</span><span>Click to expand</span></button><div class="promptBody"><pre>Create a Facebook post for Vanilla Rentals aimed at Queensland investment property owners.
+
+Topic: [INSERT TOPIC]
+Goal: encourage owners to think about professional property management
+Tone: helpful, local, professional, not cheesy
+Length: under 120 words
+Include a soft call to action.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="social"> Completed: Create social media content</label></section><section class="section" id="investor"><div class="eyebrow">Marketing</div><h3>Educate investors</h3><p>Investor education builds trust. Use AI to turn common questions into short, useful explanations.</p><div class="list"><div class="tick">✓ Explain rent reviews.</div><div class="tick">✓ Explain why inspections matter.</div><div class="tick">✓ Explain maintenance response expectations.</div><div class="tick">✓ Explain risk reduction.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Investor education explainer</span><span>Click to expand</span></button><div class="promptBody"><pre>Write a short investor education piece for Queensland landlords.
+
+Topic: [INSERT TOPIC]
+Audience: rental property owners
+Tone: practical and plain English
+Length: 250 words
+Include:
+1. Why it matters
+2. What can go wrong
+3. How professional management helps
+4. A soft closing line for Vanilla Rentals</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="investor"> Completed: Educate investors</label></section><section class="section" id="campaigns"><div class="eyebrow">Marketing</div><h3>Brainstorm campaign ideas</h3><p>ChatGPT is good for quick idea generation. Use it when you need a starting list, not when you need final approval.</p><div class="list"><div class="tick">✓ Generate local campaign ideas.</div><div class="tick">✓ Create referral campaign angles.</div><div class="tick">✓ Build weekly content themes.</div><div class="tick">✓ Plan outreach sequences.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ BDM campaign ideas</span><span>Click to expand</span></button><div class="promptBody"><pre>Brainstorm 10 practical BDM campaign ideas for Vanilla Rentals.
+
+Focus on Queensland rental owners.
+Avoid expensive campaigns.
+Include:
+1. Campaign idea
+2. Target owner type
+3. Message angle
+4. Simple first step
+5. Example call-to-action</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="campaigns"> Completed: Brainstorm campaign ideas</label></section><section class="section" id="field"><div class="eyebrow">Advanced</div><h3>Use ChatGPT in the field</h3><p>Because you are not always at a desk, the ChatGPT mobile app and voice dictation can be your daily shortcut. Open V | Assist first where possible.</p><div class="list"><div class="tick">✓ Dictate notes after a meeting.</div><div class="tick">✓ Ask for a follow-up email while the details are fresh.</div><div class="tick">✓ Prepare for the next call from the car before driving off.</div><div class="tick">✓ Use voice to practise conversations hands-free when safe and legal.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ Voice note clean-up</span><span>Click to expand</span></button><div class="promptBody"><pre>I am going to paste rough dictated notes from a BDM appointment.
+
+Please clean them up into:
+1. Meeting summary
+2. Owner concerns
+3. Opportunities
+4. Follow-up email
+5. Next action checklist
+
+Rough dictated notes:
+[PASTE VOICE NOTES HERE]</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="field"> Completed: Use ChatGPT in the field</label></section>
+<section class="section" id="builder"><div class="eyebrow">Advanced</div><h3>Prompt Builder</h3>
+<p>When a prompt is vague, AI guesses. When a prompt includes role, task, context, tone, audience, and output format, the result is much better. Build one below, copy it, and run it on the second screen.</p>
+<div class="builder">
+  <div><label>What do you want ChatGPT to do?</label><select id="bTask"><option>Write an email</option><option>Prepare me for a meeting</option><option>Role-play an objection</option><option>Summarise my notes</option><option>Create social media content</option><option>Improve my wording</option></select></div>
+  <div><label>Who is the audience?</label><select id="bAudience"><option>Rental property owner</option><option>Self-managing landlord</option><option>Owner using another agency</option><option>Internal Vanilla Rentals team</option><option>Potential investor</option></select></div>
+  <div><label>Tone</label><select id="bTone"><option>Warm and professional</option><option>Confident but not pushy</option><option>Plain English</option><option>Empathetic</option><option>Short and direct</option></select></div>
+  <div><label>Output format</label><select id="bFormat"><option>Clear email under 220 words</option><option>Bullet point action list</option><option>Step-by-step conversation plan</option><option>3 short versions</option><option>Table with headings</option></select></div>
+  <div class="output"><label>Context / rough notes</label><textarea id="bContext" placeholder="Paste rough notes, owner situation, suburb, objection, or what you want to say..."></textarea></div>
+  <div class="output toolrow"><button class="btn gold" onclick="buildPrompt()">Generate prompt</button><button class="btn secondary" onclick="copyBuilder()">Copy generated prompt</button><button class="btn secondary" onclick="clearBuilder()">Clear</button></div>
+  <div class="output"><label>Generated prompt</label><pre id="builtPrompt">Click Generate prompt.</pre></div>
+</div>
+<label class="checkline"><input type="checkbox" class="done" data-id="builder"> Completed: Prompt builder</label>
+</section>
+<section class="section" id="favourites"><div class="eyebrow">Cheat sheets</div><h3>Favourite prompts</h3><p>These are the prompts a BDM is most likely to reuse after training.</p><div class="list"><div class="tick">✓ Prepare for an owner appointment.</div><div class="tick">✓ Role-play a fee objection.</div><div class="tick">✓ Turn rough notes into a follow-up email.</div><div class="tick">✓ Create a short investor education post.</div></div><div class="prompt"><button class="promptHead" onclick="togglePrompt(this)"><span>+ All-purpose BDM prompt</span><span>Click to expand</span></button><div class="promptBody"><pre>You are my BDM assistant for Vanilla Rentals in Queensland.
+
+Help me with this task:
+[INSERT TASK]
+
+Context:
+[INSERT CONTEXT]
+
+Audience:
+[INSERT AUDIENCE]
+
+Tone:
+Warm, professional, clear, not pushy.
+
+Output:
+Give me a practical first draft, then list anything I should verify before using it.</pre><div class="copyRow"><button class="btn gold" onclick="copyText(this)">Copy prompt</button></div></div></div><label class="checkline"><input type="checkbox" class="done" data-id="favourites"> Completed: Favourite prompts</label></section></main></div>
+<div class="finishOverlay" id="finishOverlay"><div class="finishCard"><div class="finishIcon">🎉</div><h2>Training complete — well done!</h2><p>You worked through a long list of BDM AI skills and prompts. That effort matters. Keep using the Vanilla custom GPT in real appointments, emails, follow-ups and owner conversations, and it will become faster and more natural every week.</p><button class="btn gold" onclick="closeFinish()">Finish</button></div></div>
+<div class="toast" id="toast">Copied</div>
+<script>
+function togglePrompt(btn){ const p=btn.closest('.prompt'); p.classList.toggle('open'); const open=p.classList.contains('open'); btn.querySelector('span').textContent=(open?'− ':'+ ')+btn.querySelector('span').textContent.replace(/^[-+−]\s*/, ''); btn.querySelectorAll('span')[1].textContent=open?'Click to close':'Click to expand'; }
+function copyText(btn){ const txt=btn.closest('.promptBody').querySelector('pre').innerText; navigator.clipboard.writeText(txt); showToast('Prompt copied'); }
+function showToast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; setTimeout(()=>el.style.display='none',1400); }
+function buildPrompt(){
+ const task=document.getElementById('bTask').value, aud=document.getElementById('bAudience').value, tone=document.getElementById('bTone').value, fmt=document.getElementById('bFormat').value, ctx=document.getElementById('bContext').value || '[ADD CONTEXT HERE]';
+ const out=`You are an experienced Queensland property management BDM assistant for Vanilla Rentals.
+
+Task: ${task}.
+Audience: ${aud}.
+Tone: ${tone}.
+Output format: ${fmt}.
+
+Context / rough notes:
+${ctx}
+
+Important rules:
+- Do not invent facts.
+- Flag anything that needs verification.
+- Keep it practical and suitable for a real BDM conversation.
+- Make the wording natural, not robotic.`;
+ document.getElementById('builtPrompt').innerText=out;
+}
+function copyBuilder(){ navigator.clipboard.writeText(document.getElementById('builtPrompt').innerText); showToast('Generated prompt copied'); }
+function clearBuilder(){ document.getElementById('bContext').value=''; document.getElementById('builtPrompt').innerText='Click Generate prompt.'; }
+function navFor(id){ return document.querySelector('.nav a[href="#'+id+'"]'); }
+function closeFinish(){ document.getElementById('finishOverlay').style.display='none'; }
+function showFinish(){ document.getElementById('finishOverlay').style.display='flex'; localStorage.setItem('bdm_ai_training_congrats_seen','1'); }
+function resetProgress(){
+ if(!confirm('Reset training progress and untick all sections?')) return;
+ document.querySelectorAll('.done').forEach(b=>{ b.checked=false; localStorage.removeItem('bdm_ai_training_'+b.dataset.id); });
+ localStorage.removeItem('bdm_ai_training_congrats_seen');
+ document.querySelectorAll('.nav a.completed').forEach(a=>a.classList.remove('completed'));
+ updateProgress();
+ showToast('Progress reset');
+}
+function updateProgress(){
+ const boxes=[...document.querySelectorAll('.done')];
+ const done=boxes.filter(b=>b.checked).length;
+ const pct=Math.round(done/boxes.length*100);
+ document.getElementById('pct').textContent=pct+'%';
+ document.getElementById('fill').style.width=pct+'%';
+ boxes.forEach(b=>{
+   localStorage.setItem('bdm_ai_training_'+b.dataset.id,b.checked?'1':'0');
+   const link=navFor(b.dataset.id);
+   if(link) link.classList.toggle('completed', b.checked);
+ });
+ if(pct===100 && localStorage.getItem('bdm_ai_training_congrats_seen')!=='1') showFinish();
+ if(pct<100) localStorage.removeItem('bdm_ai_training_congrats_seen');
+}
+document.querySelectorAll('.done').forEach(b=>{ b.checked=localStorage.getItem('bdm_ai_training_'+b.dataset.id)==='1'; b.addEventListener('change',updateProgress); }); updateProgress();
+const links=[...document.querySelectorAll('.nav a')]; const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+window.addEventListener('scroll',()=>{ let i=0; secs.forEach((s,idx)=>{ if(s && s.getBoundingClientRect().top<150) i=idx; }); links.forEach(a=>a.classList.remove('active')); if(links[i]) links[i].classList.add('active'); });
+</script>
+</body></html>
